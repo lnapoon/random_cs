@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Random Quiz Master | ระบบสุ่มคำถามและเฉลย</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts Kanit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Canvas Confetti CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white relative overflow-x-hidden">
+
+  <!-- Background Glowing Orbs -->
+  <div class="fixed top-[-10%] left-[-10%] w-[500px] h-[500px] bg-indigo-600/20 rounded-full blur-[120px] pointer-events-none -z-10"></div>
+  <div class="fixed bottom-[-10%] right-[-10%] w-[500px] h-[500px] bg-purple-600/20 rounded-full blur-[120px] pointer-events-none -z-10"></div>
+  <div class="fixed top-[40%] right-[30%] w-[300px] h-[300px] bg-pink-600/15 rounded-full blur-[100px] pointer-events-none -z-10"></div>
+
+  <!-- Header & Navigation -->
+  <header class="border-b border-slate-800/80 sticky top-0 z-40 glass-panel">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
+      
+      <!-- Brand Logo -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-indigo-600 via-purple-600 to-pink-500 p-0.5 shadow-lg shadow-indigo-500/30 flex items-center justify-center">
+          <div class="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center">
+            <span class="text-2xl">🎲</span>
+          </div>
+        </div>
+        <div>
+          <h1 class="text-xl font-bold tracking-tight bg-gradient-to-r from-indigo-300 via-purple-200 to-pink-300 bg-clip-text text-transparent">
+            Random Quiz Master
+          </h1>
+          <p class="text-xs text-slate-400">ระบบสุ่มคำถามและเฉลยอัจฉริยะ</p>
+        </div>
+      </div>
+
+      <!-- Center Tabs -->
+      <nav class="flex items-center gap-1.5 p-1 rounded-2xl bg-slate-900/90 border border-slate-800">
+        <button id="tabPlayBtn" class="flex items-center gap-2 px-5 py-2.5 rounded-xl font-medium transition-all duration-300 bg-indigo-600 text-white shadow-lg shadow-indigo-500/30">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+          <span>สุ่มคำถาม (Play)</span>
+        </button>
+        <button id="tabManageBtn" class="flex items-center gap-2 px-5 py-2.5 rounded-xl font-medium transition-all duration-300 text-slate-400 hover:text-white hover:bg-slate-800/60">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+          </svg>
+          <span>จัดการคำถาม (Manage)</span>
+        </button>
+      </nav>
+
+      <!-- Right Controls: Audio -->
+      <div class="flex items-center gap-3">
+        <button id="soundToggleBtn" class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 hover:bg-emerald-500/20 transition-all" title="เปิด/ปิดเสียง">
+          <div id="soundIcon" class="flex items-center gap-1.5">
+            <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path>
+            </svg>
+            <span class="text-xs font-medium text-emerald-300">เปิดเสียง</span>
+          </div>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
+
+    <!-- ============================================== -->
+    <!-- SECTION 1: PLAY MODE (หน้าสุ่มคำถาม) -->
+    <!-- ============================================== -->
+    <section id="playSection" class="space-y-8">
+      
+      <!-- Top Status & Setting Bar -->
+      <div class="glass-panel p-4 rounded-2xl flex flex-wrap items-center justify-between gap-4">
+        
+        <div class="flex items-center gap-3">
+          <span class="flex h-3 w-3 relative">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+          </span>
+          <div class="text-sm font-medium text-slate-300" id="poolStatsBadge">
+            คำถามพร้อมสุ่ม: <span id="remainingCounter" class="text-indigo-400 font-bold text-base">0</span> / <span id="totalCounter" class="text-slate-400 font-bold">0</span> ข้อ
+          </div>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <!-- No-repeat Mode Toggle -->
+          <label class="flex items-center gap-2.5 text-sm text-slate-300 cursor-pointer select-none">
+            <input type="checkbox" id="noRepeatCheckbox" class="w-4 h-4 rounded text-indigo-600 bg-slate-900 border-slate-700 focus:ring-indigo-500 focus:ring-offset-slate-950">
+            <span>สุ่มแบบไม่ซ้ำข้อเดิม (ตัดข้อที่ตอบแล้ว)</span>
+          </label>
+
+          <button id="btnResetPool" class="hidden text-xs text-indigo-400 hover:text-indigo-300 underline py-1">
+            รีเซ็ตรอบสุ่ม
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Arena Display Card -->
+      <div class="relative w-full max-w-3xl mx-auto min-h-[380px] flex items-center justify-center">
+
+        <!-- 1. EMPTY / READY STATE CARD -->
+        <div id="emptyStateCard" class="w-full glass-panel border border-slate-700/80 rounded-3xl p-10 text-center shadow-2xl animate-float">
+          <div class="w-20 h-20 mx-auto rounded-3xl bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-center text-4xl mb-5 shadow-inner">
+            🎯
+          </div>
+          <h2 class="text-2xl font-bold text-slate-100 mb-2">พร้อมเริ่มการสุ่มคำถามแล้ว!</h2>
+          <p class="text-slate-400 text-sm max-w-md mx-auto mb-8">
+            กดปุ่มด้านล่างเพื่อเริ่มการสุ่ม 1 ข้อจากคลังคำถามทั้งหมดของคุณ หรือกด <kbd class="px-2 py-0.5 bg-slate-800 border border-slate-700 rounded text-xs text-indigo-300">Spacebar</kbd> บนคีย์บอร์ด
+          </p>
+          <button id="btnStartRoll" class="group relative inline-flex items-center gap-3 px-8 py-4 rounded-2xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white font-semibold text-lg shadow-xl shadow-indigo-500/30 hover:shadow-indigo-500/50 hover:scale-105 active:scale-95 transition-all duration-300">
+            <span class="text-2xl group-hover:rotate-45 transition-transform">🎲</span>
+            <span>เริ่มสุ่มคำถามเลย!</span>
+          </button>
+        </div>
+
+        <!-- 2. ROLLING ANIMATION DISPLAY -->
+        <div id="rollingDisplay" class="hidden w-full glass-panel border-2 border-indigo-500/50 rounded-3xl p-10 text-center shadow-2xl animate-pulse-glow">
+          <div class="text-sm font-semibold tracking-widest uppercase text-indigo-400 mb-4 animate-bounce">
+            ⚡ กำลังสุ่มตัวเลือก...
+          </div>
+          <div class="min-h-[140px] flex items-center justify-center px-4">
+            <div id="rollingText" class="text-2xl sm:text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-yellow-200 via-pink-300 to-indigo-200 animate-slot-shake">
+              ...
+            </div>
+          </div>
+          <div class="mt-6 flex justify-center items-center gap-2 text-slate-400 text-xs">
+            <div class="w-2 h-2 rounded-full bg-indigo-500 animate-ping"></div>
+            <span>กำลังเลือกคำถามที่ดีที่สุดให้คุณ...</span>
+          </div>
+        </div>
+
+        <!-- 3. SELECTED QUESTION CARD -->
+        <div id="questionCard" class="hidden w-full glass-panel border border-indigo-500/30 rounded-3xl p-6 sm:p-10 shadow-2xl relative overflow-hidden">
+          
+          <!-- Accent Top Bar -->
+          <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500"></div>
+
+          <!-- Card Header Info -->
+          <div class="flex items-center justify-between mb-6">
+            <span id="questionCategoryBadge" class="px-3.5 py-1 rounded-full text-xs font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 shadow-sm">
+              หมวดหมู่
+            </span>
+            <div class="text-xs text-slate-400 font-mono flex items-center gap-1.5">
+              <span>กด <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-700 rounded text-[10px] text-slate-300">A</kbd> หรือ <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-700 rounded text-[10px] text-slate-300">Enter</kbd> เพื่อดูเฉลย</span>
+            </div>
+          </div>
+
+          <!-- Main Question Text Area -->
+          <div class="mb-8 min-h-[90px] flex items-center">
+            <h3 id="questionText" class="text-xl sm:text-2xl md:text-3xl font-semibold text-slate-100 leading-relaxed">
+              คำถามที่ถูกสุ่มเลือกจะปรากฏตรงนี้
+            </h3>
+          </div>
+
+          <!-- ANSWER BOX (Hidden by default until revealed) -->
+          <div id="answerBox" class="hidden mb-8 p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-emerald-950/70 via-slate-900/90 to-emerald-900/40 border border-emerald-500/40 glow-success transition-all duration-500 transform animate-fadeIn">
+            <div class="flex items-start gap-3.5">
+              <div class="w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center shrink-0 mt-0.5">
+                <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                </svg>
+              </div>
+              <div class="flex-1">
+                <div class="text-xs font-semibold text-emerald-400 uppercase tracking-wider mb-1">
+                  เฉลย / คำตอบที่ถูกต้อง
+                </div>
+                <div id="answerText" class="text-lg sm:text-xl font-bold text-emerald-100">
+                  คำตอบจะแสดงตรงนี้
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Action Buttons -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            
+            <!-- Button: Reveal / Hide Answer -->
+            <button id="btnRevealAnswer" class="group flex items-center justify-center gap-2 w-full py-3.5 px-6 rounded-xl font-semibold bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white shadow-lg shadow-amber-500/25 transition-all transform active:scale-95">
+              <svg class="w-5 h-5 text-amber-200 group-hover:rotate-12 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+              </svg>
+              <span>กดเพื่อดูเฉลย (Reveal)</span>
+            </button>
+
+            <!-- Button: Roll Again -->
+            <button id="btnReroll" class="group flex items-center justify-center gap-2 w-full py-3.5 px-6 rounded-xl font-semibold bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white shadow-lg shadow-indigo-500/25 transition-all transform active:scale-95">
+              <svg class="w-5 h-5 group-hover:rotate-180 transition-transform duration-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+              </svg>
+              <span>สุ่มใหม่อีกครั้ง (Reroll)</span>
+            </button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- History of recent drawn questions -->
+      <div id="historyContainer" class="max-w-3xl mx-auto">
+        <div class="flex items-center justify-between mb-3 px-1">
+          <h4 class="text-sm font-semibold text-slate-400 flex items-center gap-2">
+            <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            ประวัติการสุ่มล่าสุด
+          </h4>
+        </div>
+        
+        <div id="historyEmpty" class="text-center py-6 text-xs text-slate-400 glass-panel rounded-2xl border border-slate-800">
+          ยังไม่มีประวัติการสุ่มในรอบนี้
+        </div>
+        
+        <ul id="historyList" class="space-y-2"></ul>
+      </div>
+
+    </section>
+
+    <!-- ============================================== -->
+    <!-- SECTION 2: MANAGE MODE (หน้าจัดการคำถาม) -->
+    <!-- ============================================== -->
+    <section id="manageSection" class="hidden space-y-8">
+      
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- Left: Add / Edit Form (4 cols) -->
+        <div class="lg:col-span-5">
+          <div class="glass-panel p-6 rounded-3xl border border-slate-800 sticky top-28 shadow-xl">
+            <div class="flex items-center justify-between mb-5">
+              <h3 class="text-lg font-bold text-slate-100 flex items-center gap-2">
+                <span class="text-xl">✍️</span>
+                <span>เพิ่ม / แก้ไขคำถาม</span>
+              </h3>
+              <button id="cancelEditBtn" class="hidden text-xs text-rose-400 hover:underline">
+                ยกเลิกการแก้ไข
+              </button>
+            </div>
+
+            <form id="questionForm" class="space-y-4">
+              <!-- Category -->
+              <div>
+                <label class="block text-xs font-medium text-slate-400 mb-1.5">หมวดหมู่ (Category)</label>
+                <input type="text" id="inputCategory" placeholder="เช่น ความรู้รอบตัว, ปริศนากวนๆ, กิจกรรม" class="w-full px-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-slate-100 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none transition-colors">
+              </div>
+
+              <!-- Question Text -->
+              <div>
+                <label class="block text-xs font-medium text-slate-400 mb-1.5">หัวข้อคำถาม (Question) <span class="text-rose-400">*</span></label>
+                <textarea id="inputQuestion" rows="3" required placeholder="พิมพ์ข้อความคำถามที่ต้องการสุ่ม..." class="w-full px-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-slate-100 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none transition-colors resize-none"></textarea>
+              </div>
+
+              <!-- Answer Text -->
+              <div>
+                <label class="block text-xs font-medium text-slate-400 mb-1.5">เฉลย / คำอธิบาย (Answer) <span class="text-rose-400">*</span></label>
+                <textarea id="inputAnswer" rows="2" required placeholder="พิมพ์คำตอบหรือเฉลยสำหรับข้อนี้..." class="w-full px-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-slate-100 text-sm focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none transition-colors resize-none"></textarea>
+              </div>
+
+              <!-- Submit button -->
+              <button type="submit" id="formSubmitBtn" class="w-full py-3.5 px-4 rounded-xl font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-600/30 active:scale-95 transition-all text-sm flex items-center justify-center gap-2">
+                <span>➕ เพิ่มคำถาม</span>
+              </button>
+            </form>
+
+            <!-- Preset & Reset tools -->
+            <div class="mt-6 pt-6 border-t border-slate-800 flex flex-col gap-2.5">
+              <button id="resetDefaultBtn" class="w-full py-2 px-3 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 transition-colors text-left flex items-center justify-between">
+                <span>🔄 คืนค่าคำถามตัวอย่างเริ่มต้น (Preset)</span>
+                <span class="text-[10px] text-slate-400">7 ข้อ</span>
+              </button>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Right: Questions Table & Tools (7 cols) -->
+        <div class="lg:col-span-7 space-y-4">
+          
+          <!-- Top Bar: Search and Actions -->
+          <div class="glass-panel p-4 rounded-2xl border border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3">
+            
+            <!-- Search -->
+            <div class="relative w-full sm:w-64">
+              <input type="text" id="searchInput" placeholder="ค้นหาคำถามหรือเฉลย..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-100 focus:border-indigo-500 outline-none">
+              <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+              </svg>
+            </div>
+
+            <!-- Import/Export Tools -->
+            <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+              <button id="exportBtn" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium border border-slate-700 transition-colors flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                </svg>
+                <span>ส่งออก JSON</span>
+              </button>
+              
+              <button id="importBtn" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium border border-slate-700 transition-colors flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                </svg>
+                <span>นำเข้า JSON</span>
+              </button>
+              <input type="file" id="importFileInput" accept=".json" class="hidden">
+            </div>
+
+          </div>
+
+          <!-- Selection Controls & Counter -->
+          <div class="flex items-center justify-between px-2 text-xs text-slate-400">
+            <div class="flex items-center gap-2">
+              <span>คลังคำถามทั้งหมด:</span>
+              <span id="questionCountBadge" class="font-bold text-indigo-400">0 คำถาม</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <button id="selectAllBtn" class="hover:text-indigo-400 transition-colors">เลือกทั้งหมด</button>
+              <span>•</span>
+              <button id="deselectAllBtn" class="hover:text-rose-400 transition-colors">ยกเลิกทั้งหมด</button>
+            </div>
+          </div>
+
+          <!-- Questions Table -->
+          <div class="glass-panel rounded-2xl border border-slate-800 overflow-hidden shadow-xl">
+            <div class="overflow-x-auto max-h-[520px]">
+              <table class="w-full text-left text-xs sm:text-sm">
+                <thead class="bg-slate-900/90 text-slate-400 sticky top-0 uppercase tracking-wider font-semibold text-[11px] border-b border-slate-800">
+                  <tr>
+                    <th class="py-3 px-3 text-center w-12">ใช้งาน</th>
+                    <th class="py-3 px-3 w-28">หมวดหมู่</th>
+                    <th class="py-3 px-3">คำถาม</th>
+                    <th class="py-3 px-3">เฉลย</th>
+                    <th class="py-3 px-3 text-right w-20">จัดการ</th>
+                  </tr>
+                </thead>
+                <tbody id="questionTableBody" class="divide-y divide-slate-800">
+                  <!-- Generated by JavaScript -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-800/80 py-6 text-center text-xs text-slate-400">
+    <p>Random Quiz & Choice Master — พัฒนาด้วย HTML5, Tailwind CSS, และ Web Audio API</p>
+  </footer>
+
+  <!-- App Script -->
+  <script src="app.js"></script>
+</body>
+</html>
